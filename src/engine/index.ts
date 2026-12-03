@@ -156,7 +156,7 @@ export function specSummary(spec: Spec, name: string = spec.name): SpecSummary {
 /** Itens lidos de um log (logcat salvo, JSON do Firebase ou export do Mo baile). */
 export interface LogRead {
   name: string;
-  format: "logcat" | "json" | "tsv";
+  format: "logcat" | "json" | "tsv" | "csv";
   /** Quantos itens o arquivo tem (antes de filtrar a plataforma). */
   count: number;
   /** Itens crus, com os tipos do Python: opacos para a interface. */

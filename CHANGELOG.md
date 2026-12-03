@@ -5,6 +5,19 @@ mais antiga. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-
 e a numeração segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 
+## [0.4.0] - 2026-12-03
+
+### Adicionado
+
+- **Log em CSV do Google Analytics** no quadro **Log de eventos** do
+  Relatório: o CSV de **Fazer o download dos dados** de uma exploração do
+  GA4, além do TSV. Vale com vírgula ou com ponto e vírgula (como o Excel
+  salva em português), com aspas, CRLF e BOM.
+  - O CSV vira as mesmas linhas do TSV e passa pela mesma regra: o resultado
+    é igual ao do TSV, conferido contra o gabarito dos casos 24 a 26.
+  - Só no site por enquanto; o Mo baile para Mac continua lendo o TSV.
+  - Testes em `test/csv.test.ts`, e2e F-13 e Ajuda do Relatório atualizada.
+
 ## [0.3.0] - 2026-11-17
 
 ### Adicionado

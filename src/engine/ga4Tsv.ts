@@ -8,6 +8,10 @@
  * operacional. As dimensões viram parâmetros; `firebase_screen` vira
  * `ga_screen`, como no logcat; `(not set)` é exportado e vazio. A lista do que
  * foi exportado vai em cada item (`exportados`): o resto é "não exportado".
+ *
+ * Só no site: o mesmo export em CSV (vírgula, ou ponto e vírgula como o Excel
+ * em português salva), com campos entre aspas. O CSV vira as mesmas linhas do
+ * TSV e passa pela mesma regra, então o resultado é igual ao do TSV.
  */
 
 import { PyInternalError, pyLstrip, pySplitlines, pyStrip, type PyDict, type PyValue } from "./py";
@@ -38,6 +42,63 @@ function rows(content: string): string[][] {
   return out;
 }
 
+export type Ga4Separator = "," | ";";
+
+/** Linhas de um CSV (RFC 4180: aspas, aspas dobradas e quebra de linha dentro do campo). */
+function csvRecords(content: string, sep: Ga4Separator): string[][] {
+  const out: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  let i = content.charCodeAt(0) === 0xfeff ? 1 : 0;
+  for (; i < content.length; i++) {
+    const c = content[i]!;
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (content[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"' && pyStrip(cell) === "") {
+      cell = "";
+      quoted = true;
+    } else if (c === sep) {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\r" || c === "\n") {
+      if (c === "\r" && content[i + 1] === "\n") i++;
+      row.push(cell);
+      out.push(row);
+      row = [];
+      cell = "";
+    } else cell += c;
+  }
+  if (cell !== "" || row.length) {
+    row.push(cell);
+    out.push(row);
+  }
+  return out;
+}
+
+/** Como `rows`, para o CSV: sem linhas vazias e sem os comentários (`#`) do cabeçalho do GA4. */
+function csvRows(content: string, sep: Ga4Separator): string[][] {
+  return csvRecords(content, sep).filter(
+    (row) => row.some((cell) => pyStrip(cell) !== "") && !pyLstrip(row[0]!).startsWith("#"),
+  );
+}
+
+/** Separador do CSV do GA4 (o que acha a coluna do nome do evento), ou `null` se não for um. */
+export function ga4CsvSeparator(content: string): Ga4Separator | null {
+  if (content.includes("\t")) return null; // com tabulação, é o TSV
+  for (const sep of [",", ";"] as const) {
+    if (content.includes(sep) && headerIndex(csvRows(content, sep)) !== null) return sep;
+  }
+  return null;
+}
+
+/** Itens do CSV do GA4: o mesmo que o TSV com as mesmas células. */
+export function itemsFromGa4Csv(content: string, sep: Ga4Separator): PyDict[] {
+  return itemsFromRows(csvRows(content, sep));
+}
+
 function headerIndex(all: string[][]): number | null {
   const limit = Math.min(all.length, 40);
   for (let i = 0; i < limit; i++) {
@@ -58,7 +119,10 @@ const positive = (cell: string): boolean => POSITIVE.search(cell) !== null;
 
 /** Itens no formato da leitura do log, um por linha e plataforma com métrica maior que zero. */
 export function itemsFromGa4Tsv(content: string): PyDict[] {
-  const all = rows(content);
+  return itemsFromRows(rows(content));
+}
+
+function itemsFromRows(all: string[][]): PyDict[] {
   const hi = headerIndex(all);
   if (hi === null) return [];
   const header = all[hi]!.map((cell) => pyStrip(cell));

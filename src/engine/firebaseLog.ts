@@ -26,7 +26,7 @@ import {
   type PyDict,
   type PyValue,
 } from "./py";
-import { ANY_PLATFORM, itemsFromGa4Tsv, looksLikeGa4Tsv } from "./ga4Tsv";
+import { ANY_PLATFORM, ga4CsvSeparator, itemsFromGa4Csv, itemsFromGa4Tsv, looksLikeGa4Tsv } from "./ga4Tsv";
 import { pyCompile } from "./pyre";
 import { cleanColonSpacing, stripEventSuffixes, stripParamKeySuffixes } from "./rules";
 import type { LogStats, TagEvent } from "./spec";
@@ -125,7 +125,7 @@ export function itemsFromJson(data: PyValue): PyDict[] {
 }
 
 export interface ItemsRead {
-  format: "json" | "logcat" | "tsv";
+  format: "json" | "logcat" | "tsv" | "csv";
   items: PyDict[];
 }
 
@@ -137,6 +137,8 @@ export function itemsFromText(content: string): ItemsRead {
   } catch (err) {
     if (!(err instanceof JSONDecodeError)) throw err;
     if (looksLikeGa4Tsv(content)) return { format: "tsv", items: itemsFromGa4Tsv(content) };
+    const sep = ga4CsvSeparator(content);
+    if (sep !== null) return { format: "csv", items: itemsFromGa4Csv(content, sep) };
     const items = pySplitlines(content)
       .filter((line) => line.includes("Logging event:"))
       .map((line) => new Map<string, PyValue>([["raw_log", line], ["tag", "FA-SVC"]]));

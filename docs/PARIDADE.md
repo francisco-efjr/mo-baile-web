@@ -21,6 +21,7 @@ grava o gabarito em `test/golden/`. `test/parity.test.ts` exige, para cada caso:
 | Nome do HTML | `htmlFileName` igual ao `html_file_name` do Python |
 | Aba Analytics | leitura do logcat (eventos, `stats`, TSV, JSON) igual, byte a byte |
 | Log em TSV do GA4 | leitura do export (combinações por plataforma, `exportados`), "não exportado" no payload, no bloco e no HTML, sobre os casos 24 a 26 (com pivô por sistema operacional, sem pivô e com a plataforma na linha) |
+| Log em CSV do GA4 (só no site) | os CSVs de `test/corpus-csv` (TSVs dos casos 24 a 26 regravados com vírgula ou ponto e vírgula, aspas, CRLF e BOM) dão os mesmos itens do TSV e o `report.audit` do gabarito do TSV, byte a byte (`test/csv.test.ts`) |
 | Recusas | mesma etapa (spec, log, auditoria), mesma mensagem em pt-BR, mesmo código (`invalid_input` ou `internal_error`) |
 | Importação de prints (`report.import` depois do OCR) | leitor de cards (`read_card`), rascunho da spec (`build_spec`, gravado com `json.dumps(indent=2)`), revisão (`review_markdown`) e checklist (`checklist_markdown`) iguais caractere por caractere, sobre `test/corpus-prints/` (prints fictícios escritos à mão e sorteados com ruído de OCR) |
 

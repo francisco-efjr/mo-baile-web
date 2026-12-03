@@ -86,9 +86,9 @@ export function criarRelatorio(deps: Dependencias): PainelRelatorio {
     dica: [
       "Um logcat salvo (",
       h("code", null, ".txt"),
-      "), o JSON do Firebase, o JSON exportado pelo Analytics do Mo baile ou o TSV de uma exploração do Google Analytics.",
+      "), o JSON do Firebase, o JSON exportado pelo Analytics do Mo baile ou o TSV ou CSV de uma exploração do Google Analytics.",
     ],
-    aceitar: ".txt,.log,.json,.tsv,text/plain,application/json,text/tab-separated-values",
+    aceitar: ".txt,.log,.json,.tsv,.csv,text/plain,application/json,text/tab-separated-values,text/csv",
     rotuloBotao: "Escolher Log…",
     icone: "radio-tower",
     aoEscolher: (arquivo) => void escolherLog(arquivo),
@@ -341,8 +341,8 @@ export function criarRelatorio(deps: Dependencias): PainelRelatorio {
       const log = motor.readLog(texto, nome);
       estado.log = { nome, log };
       const partes =
-        log.format === "tsv"
-          ? ["TSV do Google Analytics", plural(log.items.length, "combinação", "combinações")]
+        log.format === "tsv" || log.format === "csv"
+          ? [`${log.format.toUpperCase()} do Google Analytics`, plural(log.items.length, "combinação", "combinações")]
           : [log.format === "logcat" ? "logcat" : "JSON", plural(log.items.length, "registro", "registros")];
       if (tamanho !== null) partes.push(tamanhoLegivel(tamanho));
       seletorLog.mostrarArquivo(nome, partes.join(" · "));
